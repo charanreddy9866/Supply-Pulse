@@ -100,7 +100,7 @@ def build_gateway_router(ctx: AppContext, hub: Hub, insights: InsightsService) -
 
     @r.get("/health", tags=["ops"])
     def health():
-        return {"ok": True, "llm": insights.llm_enabled}
+        return {"ok": True, "llm": insights.llm_enabled, "demo": ctx.settings.demo_mode}
 
     @r.websocket("/ws")
     async def ws(websocket: WebSocket):

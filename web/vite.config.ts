@@ -12,6 +12,7 @@ export default defineConfig({
     proxy: {
       "/api": backend,
       "/ingest": backend,
+      "/health": backend,
       "/ws": { target: backend.replace(/^http/, "ws"), ws: true },
     },
   },

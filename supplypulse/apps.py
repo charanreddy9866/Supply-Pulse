@@ -62,7 +62,15 @@ def create_dev_app(ctx: AppContext | None = None, insights_client=None) -> FastA
     async def lifespan(app: FastAPI):
         hub.loop = asyncio.get_running_loop()
         mqtt = _maybe_start_mqtt(ctx, pipeline)
+        demo = None
+        if ctx.settings.demo_mode:
+            from .demo import DemoRunner
+
+            demo = DemoRunner(ctx, pipeline, ctx.settings.demo_interval_s)
+            demo.start()
         yield
+        if demo:
+            demo.stop()
         if mqtt:
             mqtt.loop_stop()
 

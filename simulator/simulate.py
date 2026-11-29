@@ -16,48 +16,16 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import sys
 import time
 import urllib.request
-from dataclasses import dataclass
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # run from a checkout without installing
+from supplypulse.simulation import default_bins, step  # noqa: E402
 
 
-@dataclass
-class SimBin:
-    bin_id: str
-    tare_g: float
-    unit_weight_g: float
-    units: int
-    capacity: int
-
-    def weight(self, rng: random.Random) -> float:
-        return self.tare_g + self.units * self.unit_weight_g + rng.gauss(0, self.unit_weight_g * 0.08)
-
-
-# Must match the bins created by `python -m supplypulse.seed`.
-DEFAULT_BINS = [
-    SimBin("bin-blankets-01", 2400.0, 900.0, 40, 60),
-    SimBin("bin-canned-01", 1800.0, 400.0, 120, 200),
-    SimBin("bin-water-01", 3000.0, 520.0, 150, 240),
-]
-
-
-def step(b: SimBin, rng: random.Random, take_prob: float) -> tuple[float, str | None]:
-    """Advance one tick; returns (reported weight, description of what happened)."""
-    what = None
-    r = rng.random()
-    if r < take_prob and b.units > 0:
-        n = min(b.units, rng.randint(1, 4))
-        b.units -= n
-        what = f"took {n}"
-    elif r < take_prob + 0.004:
-        n = rng.randint(b.capacity // 4, b.capacity // 2)
-        b.units = min(b.capacity, b.units + n)
-        what = f"donation +{n}"
-    w = b.weight(rng)
-    if rng.random() < 0.03:
-        w += rng.uniform(5000, 15000)
-        what = (what + ", " if what else "") + "spike (lean)"
-    return round(w, 1), what
+DEFAULT_BINS = default_bins()
 
 
 def make_sender(args):

@@ -43,3 +43,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env && docker compose config -q
+
+  demo-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Render demo image
+        run: docker build -f Dockerfile.demo -t supplypulse-demo .
+      - name: Boot it and check it serves the UI and moves stock
+        run: |
+          docker run -d --name demo -p 8000:8000 -e SP_DEMO_INTERVAL_S=0.5 supplypulse-demo
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs localhost:8000/ | grep -q '<div id="root">'
+          curl -fs localhost:8000/api/items | python3 -c "import json,sys; assert len(json.load(sys.stdin)) == 8"
+          sleep 10
+          curl -fs "localhost:8000/api/items/1/events?limit=50" | python3 -c "import json,sys; assert any(e['source'] in ('sensor','manual') for e in json.load(sys.stdin)), 'no live activity'"
+          docker logs demo | tail -20

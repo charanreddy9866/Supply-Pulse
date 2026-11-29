@@ -6,6 +6,8 @@
 
 **Real-time supply tracking for homeless shelters and food pantries.** Stock changes come in from staff check-ins or from load-cell "smart bins". They flow through an event-driven pipeline, and the system predicts when each item will run out, raises alerts, and keeps a public "what we need right now" page for donors up to date.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/charanreddy9866/Supply-Pulse)
+
 ![Staff dashboard](docs/dashboard.png)
 
 Shelters often find out they're out of blankets or hygiene kits only when someone asks for one, and donors rarely know what's actually needed. SupplyPulse makes stock levels visible as they change and predicts shortages before they happen.
@@ -81,6 +83,12 @@ python simulator/simulate.py --http http://localhost:8000
 ```
 
 For UI development with hot reload, run `cd web && npm run dev` and open http://localhost:5173. It proxies to the backend on port 8000. API docs are at http://localhost:8000/docs.
+
+## Live demo (Render, free)
+
+The repo includes a one-container demo: [`Dockerfile.demo`](Dockerfile.demo) and a [`render.yaml`](render.yaml) blueprint. With `SP_DEMO_MODE=true`, the app seeds itself on startup and a background thread pushes simulated smart-bin readings through the real sensor pipeline. It also makes occasional staff check-outs and donation check-ins, so the dashboard, forecasts, alerts and donor page keep changing with no hardware attached.
+
+To deploy it, click **Deploy to Render** above (or in Render: **New → Blueprint →** select this repo **→ Apply**). The free tier sleeps after 15 minutes with no visitors, and the first request after that takes about a minute while it wakes up. Demo data resets on each restart.
 
 ## Full stack (Docker Compose)
 

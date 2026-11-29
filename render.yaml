@@ -1,0 +1,18 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Dashboard -> New -> Blueprint -> pick this repo -> Apply.
+services:
+  - type: web
+    name: supplypulse-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile.demo
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: SP_DEMO_MODE
+        value: "true"
+      - key: SP_DEMO_INTERVAL_S
+        value: "3"
+      # Optional: set in the Render dashboard to have AI-written reports instead of templates.
+      - key: SP_OPENAI_API_KEY
+        sync: false

@@ -41,6 +41,10 @@ export default function Dashboard() {
   }, []);
 
   useEffect(refresh, [refresh]);
+  const [demo, setDemo] = useState(false);
+  useEffect(() => {
+    fetch("/health").then((r) => r.json()).then((h) => setDemo(Boolean(h.demo))).catch(() => {});
+  }, []);
 
   const connected = useLive((e) => {
     if (e.type === "snapshot") {
@@ -80,6 +84,14 @@ export default function Dashboard() {
           <span className={`live ${connected ? "on" : "off"}`}>{connected ? "Live" : "Reconnecting…"}</span>
         </div>
       </header>
+
+      {demo && (
+        <div className="demo-banner">
+          Live demo: smart-bin readings and staff activity are simulated. Try the check-out buttons, then
+          watch the forecast, alerts and the <a href="/needs" target="_blank" rel="noreferrer">donor page</a> react.{" "}
+          <a href="https://github.com/charanreddy9866/Supply-Pulse" target="_blank" rel="noreferrer">Source on GitHub ↗</a>
+        </div>
+      )}
 
       <section className="stats">
         <Stat label="Items tracked" value={items.length} />

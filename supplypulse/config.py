@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     # Built React app served by the dev app (run `npm run build` in web/ first).
     web_dist: str = "web/dist"
 
+    # Hosted demo: seed on startup and simulate bins + staff activity in-process.
+    demo_mode: bool = False
+    demo_interval_s: float = 2.0
+
 
 @lru_cache
 def get_settings() -> Settings:
