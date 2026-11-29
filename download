@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+*.db
+.env
+node_modules/
+web/dist/
+firmware/smart_bin/secrets.h
+.DS_Store

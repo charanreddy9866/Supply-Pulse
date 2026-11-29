@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supplypulse"
+version = "0.1.0"
+description = "Real-time, event-driven supply tracker for shelters and food pantries, with sensor ingestion, runout forecasting and AI reports."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Charan Reddy Katta" }]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "sqlalchemy>=2.0",
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "redis>=5.0",
+  "paho-mqtt>=2.0",
+  "psycopg[binary]>=3.1",
+]
+
+[project.optional-dependencies]
+ai = ["openai>=1.30"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+supplypulse-worker = "supplypulse.worker:main"
+supplypulse-seed = "supplypulse.seed:main"
+
+[tool.setuptools.packages.find]
+include = ["supplypulse*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

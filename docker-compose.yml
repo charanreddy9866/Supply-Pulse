@@ -1,0 +1,91 @@
+# Full event-driven stack:
+#   sensors/simulator --MQTT--> ingestion --Redis Stream--> inventory / forecasting / alerts
+#   gateway (REST + WebSocket) tails the stream and pushes live updates to the web app.
+#
+#   docker compose up --build
+#   docker compose run --rm seed            # demo items + 14 days of history
+#   docker compose --profile sim up simulator
+#   open http://localhost:8080
+
+x-app: &app
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  environment: &env
+    SP_DATABASE_URL: postgresql+psycopg://supplypulse:supplypulse@postgres:5432/supplypulse
+    SP_REDIS_URL: redis://redis:6379/0
+    SP_MQTT_HOST: mosquitto
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: supplypulse
+      POSTGRES_PASSWORD: supplypulse
+      POSTGRES_DB: supplypulse
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U supplypulse"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    volumes: [./deploy/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro]
+    ports: ["1883:1883"]  # for real ESP32 bins on your LAN
+
+  ingestion:
+    <<: *app
+    command: uvicorn supplypulse.apps:ingestion_app --host 0.0.0.0 --port 8001
+    environment:
+      <<: *env
+      SP_MQTT_ENABLED: "true"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      mosquitto: { condition: service_started }
+
+  inventory:
+    <<: *app
+    command: python -m supplypulse.worker inventory
+
+  forecasting:
+    <<: *app
+    command: python -m supplypulse.worker forecasting
+
+  alerts:
+    <<: *app
+    command: python -m supplypulse.worker alerts
+
+  gateway:
+    <<: *app
+    command: uvicorn supplypulse.apps:gateway_app --host 0.0.0.0 --port 8000
+    ports: ["8000:8000"]
+
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: [gateway, ingestion]
+
+  seed:
+    <<: *app
+    command: python -m supplypulse.seed --history
+    restart: "no"
+    profiles: [tools]
+
+  simulator:
+    <<: *app
+    command: python simulator/simulate.py --mqtt mosquitto:1883 --interval 2
+    profiles: [sim]
+    depends_on: [mosquitto, ingestion]
+
+volumes:
+  pgdata:
