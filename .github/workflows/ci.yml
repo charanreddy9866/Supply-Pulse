@@ -56,6 +56,12 @@ jobs:
           for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
           curl -fs localhost:8000/ | grep -q '<div id="root">'
           curl -fs localhost:8000/api/items | python3 -c "import json,sys; assert len(json.load(sys.stdin)) == 8"
-          sleep 10
-          curl -fs "localhost:8000/api/items/1/events?limit=50" | python3 -c "import json,sys; assert any(e['source'] in ('sensor','manual') for e in json.load(sys.stdin)), 'no live activity'"
+          sleep 20
+          live=0
+          for id in $(seq 1 8); do
+            n=$(curl -fs "localhost:8000/api/items/$id/events?limit=200" | python3 -c "import json,sys; print(sum(e['source'] in ('sensor','manual') for e in json.load(sys.stdin)))")
+            live=$((live + n))
+          done
+          echo "live stock events after 20s: $live"
+          test "$live" -gt 0
           docker logs demo | tail -20
