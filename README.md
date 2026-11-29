@@ -1,5 +1,9 @@
 # SupplyPulse
 
+[![CI](https://github.com/charanreddy9866/Supply-Pulse/actions/workflows/ci.yml/badge.svg)](https://github.com/charanreddy9866/Supply-Pulse/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+
 **Real-time supply tracking for homeless shelters and food pantries.** Stock changes come in from staff check-ins or from load-cell "smart bins". They flow through an event-driven pipeline, and the system predicts when each item will run out, raises alerts, and keeps a public "what we need right now" page for donors up to date.
 
 ![Staff dashboard](docs/dashboard.png)
@@ -61,6 +65,8 @@ Each consumer service has its own **Redis consumer group**, so every service see
 ## Quick start (dev mode, no Docker)
 
 ```bash
+git clone https://github.com/charanreddy9866/Supply-Pulse.git
+cd Supply-Pulse
 pip install -e ".[dev,ai]"
 cd web && npm install && npm run build && cd ..     # optional: builds the UI the server will serve
 
@@ -152,6 +158,10 @@ CI (GitHub Actions) runs the backend tests against a Redis service, builds the w
 - Weather-aware forecasting for blankets and water
 - Auth and roles for staff, plus a mobile-first check-out screen with barcode scanning
 - Multi-site support for organizations with several locations
+
+## Author
+
+Built by **Charan Reddy Katta**, [LinkedIn](https://www.linkedin.com/in/charanreddykatta/) · [charanreddy9866.github.io](https://charanreddy9866.github.io)
 
 ## License
 
